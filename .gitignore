@@ -5,4 +5,7 @@ coverage/
 .DS_Store
 *.log
 .env*
+.env.local
+client_secret_*.json
+t.txt
 !.env.example

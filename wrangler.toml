@@ -1,0 +1,15 @@
+name = "playbeat-inventory"
+compatibility_date = "2024-01-01"
+
+# Example for Cloudflare Workers with multiple subdomains
+[env.production]
+routes = [
+  { pattern = "manage.playbeat.digital/*", zone_name = "playbeat.digital" },
+  { pattern = "setup.playbeat.digital/*", zone_name = "playbeat.digital" }
+]
+
+# Inject secrets securely (do not hardcode real values here)
+[env.production.vars]
+NEXT_PUBLIC_GOOGLE_CLIENT_ID = "756318573476-9r6vo8u9i2fao6eaobb7kqh11gpqv74e.apps.googleusercontent.com"
+# Add other non-sensitive public vars here.
+# Keep GOOGLE_CLIENT_SECRET and API keys in Cloudflare Dashboard Secrets or GitHub Secrets.
