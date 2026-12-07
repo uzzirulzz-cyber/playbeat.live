@@ -3,11 +3,21 @@ import express, { Request, Response } from "express";
 import cookieParser from "cookie-parser";
 import path from "path";
 import apiRouter from "./server/routes";
+import { testNeonConnection } from "./server/neon";
+import { testS3Connection } from "./server/s3";
 
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT || 3000);
   const isProduction = process.env.NODE_ENV === "production";
+
+  // Verify Neon services on startup
+  const [neonStatus, s3Status] = await Promise.all([
+    testNeonConnection(),
+    testS3Connection(),
+  ]);
+  console.log("[Neon Postgres]", neonStatus.ok ? "connected" : `failed: ${neonStatus.error}`);
+  console.log("[Neon Object Storage]", s3Status.ok ? "connected" : `failed: ${s3Status.error}`);
 
   // Middlewares
   app.use(express.json({ limit: "10mb" }));
@@ -26,6 +36,27 @@ async function startServer() {
   // Health check
   app.get("/health", (req: Request, res: Response) => {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
+  // Neon service health checks
+  app.get("/health/neon", async (req: Request, res: Response) => {
+    const [neonStatus, s3Status] = await Promise.all([
+      testNeonConnection(),
+      testS3Connection(),
+    ]);
+    res.json({
+      status: neonStatus.ok && s3Status.ok ? "ok" : "degraded",
+      postgres: neonStatus,
+      objectStorage: s3Status,
+    });
+  });
+
+  // Upload inventory image to Neon Object Storage
+  app.post("/api/inventory/upload", (req: Request, res: Response) => {
+    res.status(501).json({
+      error: "Not implemented",
+      message: "Use PUT /api/inventory/upload with multipart/form-data (key: file).",
+    });
   });
 
   if (!isProduction) {

@@ -9,3 +9,4 @@ coverage/
 client_secret_*.json
 t.txt
 !.env.example
+.neon
