@@ -13,3 +13,6 @@ routes = [
 NEXT_PUBLIC_GOOGLE_CLIENT_ID = "756318573476-9r6vo8u9i2fao6eaobb7kqh11gpqv74e.apps.googleusercontent.com"
 # Add other non-sensitive public vars here.
 # Keep GOOGLE_CLIENT_SECRET and API keys in Cloudflare Dashboard Secrets or GitHub Secrets.
+
+[assets]
+directory = "./dist"
